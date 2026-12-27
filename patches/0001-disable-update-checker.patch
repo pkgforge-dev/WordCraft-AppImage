@@ -1,8 +1,8 @@
 diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
-index c7cd634..2cc4a95 100644
+index 6c4f844..5549b05 100644
 --- a/crates/ui-egui/src/updates_ui.rs
 +++ b/crates/ui-egui/src/updates_ui.rs
-@@ -48,25 +48,13 @@ impl Default for Runtime {
+@@ -44,8 +44,8 @@ fn translate(text: &str, args: &[(&str, &str)]) -> String {
  impl WordApp {
      /// Whether the app asks for a newer release when it starts (off until the desktop app turns it on).
      #[cfg(not(target_arch = "wasm32"))]
@@ -11,24 +11,23 @@ index c7cd634..2cc4a95 100644
 +    pub fn set_startup_update_check(&mut self, _on: bool) {
 +        // The AppImage is updated by its own package manager; no check is ever asked for.
      }
+ 
+     /// Turns the self-update off for the rest of this process: no update is offered, and Help ▸
+@@ -108,15 +108,8 @@ fn launcher_check() -> craft::update::updater::CheckSource {
  }
  
+ /// Help ▸ Check for Updates. The result dialog opens from [`run`] while the updater has a status.
 -pub(crate) fn check(app: &mut WordApp) {
 -    #[cfg(not(target_arch = "wasm32"))]
--    {
--        app.updates_rt.check_requested = true;
--        app.updates_rt.manual_window_open = true;
--        if let Some(ctx) = &app.updates_rt.repaint {
--            ctx.request_repaint();
--        }
--    }
+-    app.updates_rt.updater.check_now();
 -    #[cfg(target_arch = "wasm32")]
 -    {
--        app.updates_rt.manual_window_open = true;
--        app.updates_rt.status_message = Some(tl!("Update check is not supported in the web browser.").to_string());
+-        let alert =
+-            craft::ui::dialog::Alert::new(tl!("Check for Updates").to_string(), tl!("Update check is not supported in the web browser.").to_string());
+-        app.dialog_host.open(craft::ui::dialog::HostedAlert::new(alert));
 -    }
 +pub(crate) fn check(_app: &mut WordApp) {
 +    // Help > Check for Updates would offer to replace this build with an upstream release.
  }
  
- pub(crate) fn tick(app: &mut WordApp, ctx: &egui::Context) {
+ /// Once per frame, before the UI: the check at start, and the updater's own work.
